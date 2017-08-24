@@ -14,7 +14,7 @@ While functions in the [`speculative`][speculative] package may terminate early,
 
 ### 1.3. Package `sequential`
 
-All functions are also available as purely sequential implementations in the [`sequential`][sequential] package, which are useful for testing and debugging. (It is not recommended to use the implementations the [`sequential`][sequential] package for any other purpose, because they are almost certainly too inefficient for regular sequential programs.)
+All functions are also available as purely sequential implementations in the [`sequential`][sequential] package, which are useful for testing and debugging. (It is not recommended to use the implementations of the [`sequential`][sequential] package for any other purpose, because they are almost certainly too inefficient for regular sequential programs.)
 
 ## 2. Functions `Do`, `And`, and `Or`
 
