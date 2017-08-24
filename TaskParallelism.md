@@ -1,22 +1,22 @@
-#Task-based parallelism
+# Task-based parallelism
 
-##1. Packages `parallel`, `speculative`, and `sequential`
+## 1. Packages `parallel`, `speculative`, and `sequential`
 
-###1.1. Package `parallel`
+### 1.1. Package `parallel`
 
 The package [`parallel`][parallel] provides functions for expressing task-based parallel algorithms, by spawning each task in its own goroutine, and managing task synchronization and panics implicitly to make the semantics similar to a sequential execution of the same program. (Parallelism is not concurrency. Unlike in concurrent programming, mimicking sequential semantics is actually desirable to a certain extent when using parallelism to speed up otherwise sequential algorithms.)
 
-###1.2. Package `speculative`
+### 1.2. Package `speculative`
 
 Some of the functions are also available as speculative variants in the [`speculative`][speculative] package. The implementations in the [`parallel`][parallel] package always wait for all spawned tasks to terminate, whereas the implementations in the [`speculative`][speculative] package terminate earlier if they can.
 
 While functions in the [`speculative`][speculative] package may terminate early, they do not proactively stop the execution of the spawned goroutines. To ensure that compute resources are freed up in such cases, user programs need to use some other safe form of communication to gracefully stop their execution, for example by using the cancelation feature of Go's [context](https://golang.org/pkg/context/) package. (Any such additional communication is likely to add additional performance overhead, which may not be desirable and which is why this is not done by default.)
 
-###1.3. Package `sequential`
+### 1.3. Package `sequential`
 
 All functions are also available as purely sequential implementations in the [`sequential`][sequential] package, which are useful for testing and debugging. (It is not recommended to use the implementations the [`sequential`][sequential] package for any other purpose, because they are almost certainly too inefficient for regular sequential programs.)
 
-##2. Functions `Do`, `And`, and `Or`
+## 2. Functions `Do`, `And`, and `Or`
 
 | Function           | Parameters                        | Results        | also speculative? |
 |--------------------|-----------------------------------|----------------|:-----------------:|
@@ -27,15 +27,15 @@ All functions are also available as purely sequential implementations in the [`s
 | [`Or`][Or]         | [`...Predicate`][Predicate]       | `bool`         | yes               |
 | [`ErrOr`][ErrOr]   | [`...ErrPredicate`][ErrPredicate] | `bool, error`  | yes               |
 
-###2.1. Basic variants
+### 2.1. Basic variants
 
 [`Do`][Do], [`And`][And], and [`Or`][Or] are useful for executing two or more tasks in parallel, by invoking them each in their own goroutine. [`Do`][Do] does this for tasks implemented as functions without return values. [`And`][And] and [`Or`][Or] do this for predicates that return boolean values, and combine these return values with the && or || operator.
 
-###2.2. `Err`-variants
+### 2.2. `Err`-variants
 
 [`ErrDo`][ErrDo], [`ErrAnd`][ErrAnd], and [`ErrOr`][ErrOr] are like `Do`, `And`, and `Or`, except that the spawned tasks can additionally also return error values. If any task returns an error value different from `nil`, the left-most of those non-`nil` error value is returned by [`ErrDo`][ErrDo], [`ErrAnd`][ErrAnd], or [`ErrOr`][ErrOr] (in addition to the primary return value in the case of [`ErrAnd`][ErrAnd] and [`ErrOr`][ErrOr]).
 
-###2.3. `speculative` variants
+### 2.3. `speculative` variants
 
 [`parallel.Do`][Do], [`parallel.ErrDo`][ErrDo], [`parallel.And`][And], [`parallel.ErrAnd`][ErrAnd], [`parallel.Or`][Or], and [`parallel.ErrOr`][ErrOr] wait for all spawned tasks to terminate before returning.
 
@@ -45,7 +45,7 @@ The [`speculative`][speculative] package additionally provides the following var
 * [`speculative.And`][specAnd] and [`speculative.Or`][specOr] terminate early if the final return value is known early (if any of the spawned predicates returns `false` for `And`, or `true` for `Or`).
 * [`speculative.ErrAnd`][specErrAnd] and [`speculative.ErrOr`][specErrOr] terminate early both if the final return value is known early, or if any predicate returns a non-`nil` error value.
 
-##3. Functions `Range`, `RangeAnd`, `RangeOr`, and `RangeReduce`
+## 3. Functions `Range`, `RangeAnd`, `RangeOr`, and `RangeReduce`
 
 The `Range`-functions described below are useful for expressing parallel algorithms over slices, or other domains that can be covered by a range of consecutive integers. They all receive a range and a single range function, divide the range up into subranges, and spawn the range function for each of these subranges. Some of the functions described below also combine return values of the subrange tasks into an overall result, and do so in parallel.
 
@@ -66,7 +66,7 @@ The `Range`-functions described below are useful for expressing parallel algorit
 | [`StringRangeReduce`][StringRangeReduce]         | `low, high, n int, reduce` [`StringRangeReducer`][StringRangeReducer] `, pair` [`StringPairReducer`][StringPairReducer]                   | `string`             | no                |
 | [`ErrStringRangeReduce`][ErrStringRangeReduce]   | `low, high, n int, reduce` [`ErrStringRangeReducer`][ErrStringRangeReducer] `, pair` [`ErrStringPairReducer`][ErrStringPairReducer]       | `string, error`      | yes               |
 
-###3.1. Ranges
+### 3.1. Ranges
 
 The range is always specified by a `low` and `high` integer, with `low <= high`, and the functions will cover the half-open interval ranging from `low` to `high`, including `low` but excluding `high`.
 
@@ -74,17 +74,17 @@ The `n` parameter can typically be set to 0. It is used to determine how the siz
 
 The subrange functions that are passed by user programs as parameters receive a `low` and `high` integer specifying the respective subrange, with `low <= high`. They should in turn cover the respective half-open interval ranging from `low` to `high`, including `low` but excluding `high`, and usually do so sequentially with a simple `for` loop.
 
-###3.2. Basic variants
+### 3.2. Basic variants
 
 [`Range`][Range], [`RangeAnd`][RangeAnd], and [`RangeOr`][RangeOr] are similar to `Do`, `And`, and `Or`, except they receive a range and a single range function each. They divide the range up into subranges and spawn the range function for each of these subranges. `RangeAnd` and `RangeOr` additionally combine the boolean return values of the range predicates with the `&&` or `||` operator.
 
 [`RangeReduce`][RangeReduce] is similar to `RangeAnd` and `RangeOr`, except that the results are of type `interface{}` instead of `bool`, and the results are combined using another function that is explicitly passed as a parameter. [`IntRangeReduce`][IntRangeReduce], [`Float64RangeReduce`][Float64RangeReduce], and [`StringRangeReduce`][StringRangeReduce] can be used in case it is known that the result types are `int`, `float64`, or `string` respectively.
 
-###3.3. `Err`-variants
+### 3.3. `Err`-variants
 
 [`ErrRange`][ErrRange], [`ErrRangeAnd`][ErrRangeAnd], [`ErrRangeOr`][ErrRangeOr], [`ErrRangeReduce`][ErrRangeReduce], [`ErrIntRangeReduce`][ErrIntRangeReduce], [`ErrFloat64RangeReduce`][ErrFloat64RangeReduce], and [`ErrStringRangeReduce`][ErrStringRangeReduce] behave like the corresponding non-`Err`-variants above, except that the subrange functions can additionally also return error values. If any subrange function returns an error value different from nil, the left-most of those non-`nil` error value is returned.
 
-###3.4. `speculative` variants
+### 3.4. `speculative` variants
 
 [`parallel.Range`][Range], [`parallel.RangeAnd`][RangeAnd], [`parallel.RangeOr`][RangeOr], [`parallel.RangeReduce`][RangeReduce], [`parallel.IntRangeReduce`][IntRangeReduce], [`parallel.Float64RangeReduce`][Float64RangeReduce], [`parallel.StringRangeReduce`][StringRangeReduce], and their corresponding `Err`-variants, wait for all spawned tasks to terminate before returning.
 
@@ -94,7 +94,7 @@ The [`speculative`][speculative] package additionally provides the following var
 * [`speculative.ErrRange`][specErrRange], [`speculative.ErrRangeReduce`][specErrRangeReduce], [`speculative.ErrIntRangeReduce`][specErrIntRangeReduce], [`speculative.ErrFloat64RangeReduce`][specErrFloat64RangeReduce], and [`speculative.ErrStringRangeReduce`][specErrStringRangeReduce] terminate early if any of the spawned tasks returns an error value different from `nil`.
 * [`speculative.ErrRangeAnd`][specErrRangeAnd] and [`speculative.ErrRangeOr`][specErrRangeOr] terminate early both if the final return value is known early, or if any of the spawned tasks return a non-`nil` error value.
 
-##4. Panics
+## 4. Panics
 
 All of the functions from the [`parallel`][parallel] package described above also take care of dealing with panics: If one or more of the tasks spawned by a [`parallel`][parallel] function panics, the panic is recovered in the corresponding goroutine, and the [`parallel`][parallel] function then panics with the left-most of the recovered panic values.
 

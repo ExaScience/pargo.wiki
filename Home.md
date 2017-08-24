@@ -1,4 +1,4 @@
-##Welcome to the Pargo wiki!
+## Welcome to the Pargo wiki!
 
 We will use this wiki to create a documentation that is more
 structured than is possible with Godoc. The initial piece of
@@ -10,7 +10,7 @@ Of course, the wiki can also be used for other purposes, as
 usual. Feel free to suggest improvements or topics, etc., by
 submitting issues or pull requests.
 
-##Documentation
+## Documentation
 
 * [[Task-based parallelism|TaskParallelism]] with `Do`, `And`/`Or`,
 `Range`, and similar functions from the [`parallel`][parallel] and
